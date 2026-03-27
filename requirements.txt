@@ -1,0 +1,28 @@
+# Core ML/AI
+tensorflow>=2.10.0
+numpy>=1.23.0
+pillow>=9.0.0
+
+# Flask Framework
+flask>=2.3.0
+flask-cors>=4.0.0
+flask-sqlalchemy>=3.0.0
+flask-jwt-extended>=4.5.0
+
+# Authentication & Security
+werkzeug>=2.3.0
+PyJWT>=2.8.0
+
+# Task Queue & Caching
+celery>=5.3.0
+redis>=4.5.0
+
+# Database
+SQLAlchemy>=2.0.0
+
+# Production Server
+gunicorn>=21.0.0
+
+# Development & Testing
+python-dotenv>=1.0.0
+pytest>=7.0.0

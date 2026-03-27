@@ -1,0 +1,210 @@
+{
+    "bacteria": [
+        {
+            "name": "Copper-based bactericides",
+            "description": "Apply copper hydroxide or copper sulfate sprays to affected plants",
+            "application": "Spray every 7-10 days during disease-favorable conditions"
+        },
+        {
+            "name": "Remove infected parts",
+            "description": "Prune and destroy infected plant tissues to prevent spread",
+            "application": "Cut 6 inches below visible symptoms using sterilized tools"
+        },
+        {
+            "name": "Improve air circulation",
+            "description": "Space plants properly and avoid overhead watering",
+            "application": "Water at soil level in the morning"
+        },
+        {
+            "name": "Crop rotation",
+            "description": "Rotate with non-host crops for 2-3 years",
+            "application": "Plan planting schedule to break disease cycle"
+        },
+        {
+            "name": "Streptomycin application (Professional)",
+            "description": "Aminoglycoside antibiotic derived from Streptomyces griseus",
+            "application": "Apply as per agricultural guidelines, typically 100-200 ppm",
+            "compound_source": "bacteria",
+            "compound_type": "aminoglycoside"
+        }
+    ],
+    "fungi": [
+        {
+            "name": "Fungicide application",
+            "description": "Apply appropriate fungicides such as chlorothalonil or mancozeb",
+            "application": "Begin applications at first sign of disease, repeat every 7-14 days"
+        },
+        {
+            "name": "Neem oil spray",
+            "description": "Natural fungicide that disrupts fungal growth",
+            "application": "Mix 2 tablespoons per gallon of water, spray weekly"
+        },
+        {
+            "name": "Baking soda solution",
+            "description": "Homemade antifungal treatment",
+            "application": "Mix 1 tablespoon baking soda + 1 gallon water + few drops dish soap"
+        },
+        {
+            "name": "Remove infected leaves",
+            "description": "Remove and dispose of affected foliage",
+            "application": "Do not compost infected material"
+        },
+        {
+            "name": "Reduce humidity",
+            "description": "Fungal diseases thrive in humid conditions",
+            "application": "Improve ventilation and avoid wetting leaves"
+        },
+        {
+            "name": "Trichoderma-based biocontrol",
+            "description": "Beneficial fungi that parasitize plant pathogens",
+            "application": "Apply to soil or foliar spray as per product instructions",
+            "compound_source": "fungi",
+            "compound_type": "biocontrol_agent"
+        }
+    ],
+    "virus": [
+        {
+            "name": "Remove infected plants",
+            "description": "Virus-infected plants cannot be cured; remove and destroy them",
+            "application": "Uproot and burn or bag infected plants immediately"
+        },
+        {
+            "name": "Control insect vectors",
+            "description": "Most plant viruses spread via aphids, whiteflies, and thrips",
+            "application": "Apply insecticidal soap or neem oil to control vectors"
+        },
+        {
+            "name": "Use reflective mulches",
+            "description": "Silver or aluminum reflective mulches repel aphid vectors",
+            "application": "Place reflective mulch around the base of plants"
+        },
+        {
+            "name": "Disinfect tools",
+            "description": "Prevent mechanical transmission through contaminated tools",
+            "application": "Soak tools in 10% bleach solution between plants"
+        },
+        {
+            "name": "Plant resistant varieties",
+            "description": "Choose cultivars bred for virus resistance",
+            "application": "Check seed catalogs for TMV, TYLCV, or CMV resistant labels"
+        },
+        {
+            "name": "Bacillus-based resistance inducer",
+            "description": "Bacillus amyloliquefaciens triggers systemic acquired resistance",
+            "application": "Soil drench or seed treatment as per label",
+            "compound_source": "bacteria",
+            "compound_type": "biocontrol_agent"
+        }
+    ],
+    "pests": [
+        {
+            "name": "Neem oil spray",
+            "description": "Natural insecticide effective against a wide range of pests",
+            "application": "Mix 2 tablespoons per gallon of water, apply weekly"
+        },
+        {
+            "name": "Insecticidal soap",
+            "description": "Potassium salts of fatty acids that kill soft-bodied insects on contact",
+            "application": "Spray directly on pests, repeat every 5-7 days"
+        },
+        {
+            "name": "Pyrethrin spray",
+            "description": "Natural insecticide derived from chrysanthemum flowers",
+            "application": "Apply at dusk to minimize impact on beneficial insects",
+            "compound_source": "plant",
+            "compound_type": "insecticide"
+        },
+        {
+            "name": "Introduce beneficial insects",
+            "description": "Ladybugs, lacewings, and parasitic wasps prey on harmful pests",
+            "application": "Release beneficial insects in the evening near infested plants"
+        },
+        {
+            "name": "Bt (Bacillus thuringiensis)",
+            "description": "Bacterial insecticide effective against caterpillars and larvae",
+            "application": "Spray on foliage, reapply after rain",
+            "compound_source": "bacteria",
+            "compound_type": "bioinsecticide"
+        },
+        {
+            "name": "Beauveria bassiana",
+            "description": "Entomopathogenic fungus that infects and kills insects",
+            "application": "Spray suspension on affected plants",
+            "compound_source": "fungi",
+            "compound_type": "bioinsecticide"
+        }
+    ],
+    "healthy": [],
+    
+    "natural_compounds": {
+        "plant_derived": [
+            {
+                "name": "Neem (Azadirachtin)",
+                "source": "Azadirachta indica",
+                "bioactivity": ["antifungal", "insecticidal", "antibacterial"],
+                "application": "Neem oil spray for pest and disease control",
+                "mechanism": "Disrupts feeding, growth, and reproduction of pests"
+            },
+            {
+                "name": "Pyrethrin",
+                "source": "Chrysanthemum cinerariifolium",
+                "bioactivity": ["insecticidal"],
+                "application": "Contact insecticide for immediate pest knockdown",
+                "mechanism": "Sodium channel modulator"
+            },
+            {
+                "name": "Garlic extract",
+                "source": "Allium sativum",
+                "bioactivity": ["antifungal", "antibacterial", "insect_repellent"],
+                "application": "Spray diluted garlic solution on plants",
+                "mechanism": "Allicin disrupts microbial cell membranes"
+            },
+            {
+                "name": "Cinnamon bark extract",
+                "source": "Cinnamomum verum",
+                "bioactivity": ["antifungal", "antibacterial"],
+                "application": "Apply cinnamon powder or oil to prevent damping-off",
+                "mechanism": "Cinnamaldehyde disrupts cell membranes"
+            }
+        ],
+        "fungi_derived": [
+            {
+                "name": "Trichoderma harzianum",
+                "source": "Trichoderma species",
+                "bioactivity": ["antifungal", "plant_growth_promotion"],
+                "application": "Soil amendment or seed treatment",
+                "mechanism": "Mycoparasitism, competition, induced resistance"
+            },
+            {
+                "name": "Beauveria bassiana",
+                "source": "Beauveria bassiana fungus",
+                "bioactivity": ["insecticidal"],
+                "application": "Spray for control of soft-bodied insects",
+                "mechanism": "Penetrates insect cuticle, causes infection"
+            }
+        ],
+        "bacteria_derived": [
+            {
+                "name": "Bacillus thuringiensis (Bt)",
+                "source": "Bacillus thuringiensis",
+                "bioactivity": ["insecticidal"],
+                "application": "Spray on foliage for caterpillar control",
+                "mechanism": "Crystal proteins destroy insect gut lining"
+            },
+            {
+                "name": "Streptomyces lydicus",
+                "source": "Streptomyces lydicus",
+                "bioactivity": ["antifungal", "antibacterial"],
+                "application": "Soil drench or foliar spray",
+                "mechanism": "Colonizes root zone, produces antifungal compounds"
+            },
+            {
+                "name": "Bacillus subtilis",
+                "source": "Bacillus subtilis",
+                "bioactivity": ["antifungal", "plant_growth_promotion"],
+                "application": "Seed treatment or foliar spray",
+                "mechanism": "Produces lipopeptide antibiotics, induces plant resistance"
+            }
+        ]
+    }
+}

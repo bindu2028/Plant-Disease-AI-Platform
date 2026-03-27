@@ -1,0 +1,376 @@
+{
+  "compounds": {
+    "plant": {
+      "alkaloids": [
+        {
+          "name": "Morphine",
+          "source": "Papaver somniferum (Opium poppy)",
+          "bioactivity": ["analgesic", "sedative"],
+          "drug_class": "Opioid analgesic",
+          "mechanism": "μ-opioid receptor agonist",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Quinine",
+          "source": "Cinchona bark",
+          "bioactivity": ["antimalarial", "antipyretic"],
+          "drug_class": "Antimalarial",
+          "mechanism": "Interferes with heme polymerization",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Vincristine",
+          "source": "Catharanthus roseus (Madagascar periwinkle)",
+          "bioactivity": ["anticancer"],
+          "drug_class": "Vinca alkaloid",
+          "mechanism": "Microtubule inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Caffeine",
+          "source": "Coffea arabica (Coffee plant)",
+          "bioactivity": ["stimulant", "diuretic"],
+          "drug_class": "CNS stimulant",
+          "mechanism": "Adenosine receptor antagonist",
+          "status": "GRAS"
+        }
+      ],
+      "terpenoids": [
+        {
+          "name": "Artemisinin",
+          "source": "Artemisia annua (Sweet wormwood)",
+          "bioactivity": ["antimalarial"],
+          "drug_class": "Sesquiterpene lactone",
+          "mechanism": "Endoperoxide bridge generates free radicals",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Taxol (Paclitaxel)",
+          "source": "Taxus brevifolia (Pacific yew)",
+          "bioactivity": ["anticancer"],
+          "drug_class": "Taxane",
+          "mechanism": "Microtubule stabilizer",
+          "status": "FDA approved"
+        }
+      ],
+      "flavonoids": [
+        {
+          "name": "Quercetin",
+          "source": "Various fruits and vegetables",
+          "bioactivity": ["antioxidant", "anti_inflammatory"],
+          "drug_class": "Flavonol",
+          "mechanism": "Free radical scavenger",
+          "status": "Dietary supplement"
+        },
+        {
+          "name": "Epigallocatechin gallate (EGCG)",
+          "source": "Camellia sinensis (Green tea)",
+          "bioactivity": ["antioxidant", "anticancer"],
+          "drug_class": "Catechin",
+          "mechanism": "Multiple signaling pathways",
+          "status": "Dietary supplement"
+        }
+      ],
+      "glycosides": [
+        {
+          "name": "Digoxin",
+          "source": "Digitalis purpurea (Foxglove)",
+          "bioactivity": ["cardiac"],
+          "drug_class": "Cardiac glycoside",
+          "mechanism": "Na+/K+-ATPase inhibitor",
+          "status": "FDA approved"
+        }
+      ]
+    },
+    "fungi": {
+      "polyketides": [
+        {
+          "name": "Lovastatin",
+          "source": "Aspergillus terreus",
+          "bioactivity": ["cholesterol_lowering"],
+          "drug_class": "Statin",
+          "mechanism": "HMG-CoA reductase inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Griseofulvin",
+          "source": "Penicillium griseofulvum",
+          "bioactivity": ["antifungal"],
+          "drug_class": "Antifungal",
+          "mechanism": "Disrupts mitotic spindle",
+          "status": "FDA approved"
+        }
+      ],
+      "peptides": [
+        {
+          "name": "Cyclosporine",
+          "source": "Tolypocladium inflatum",
+          "bioactivity": ["immunomodulatory"],
+          "drug_class": "Immunosuppressant",
+          "mechanism": "Calcineurin inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Echinocandins",
+          "source": "Various fungi",
+          "bioactivity": ["antifungal"],
+          "drug_class": "Lipopeptide",
+          "mechanism": "β-glucan synthesis inhibitor",
+          "status": "FDA approved"
+        }
+      ],
+      "beta_lactams": [
+        {
+          "name": "Penicillin",
+          "source": "Penicillium chrysogenum",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Beta-lactam antibiotic",
+          "mechanism": "Cell wall synthesis inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Cephalosporins",
+          "source": "Acremonium chrysogenum",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Beta-lactam antibiotic",
+          "mechanism": "Cell wall synthesis inhibitor",
+          "status": "FDA approved"
+        }
+      ],
+      "ergot_alkaloids": [
+        {
+          "name": "Ergotamine",
+          "source": "Claviceps purpurea (Ergot)",
+          "bioactivity": ["vasoconstrictor"],
+          "drug_class": "Ergot alkaloid",
+          "mechanism": "Serotonin receptor agonist",
+          "status": "FDA approved"
+        }
+      ]
+    },
+    "bacteria": {
+      "aminoglycosides": [
+        {
+          "name": "Streptomycin",
+          "source": "Streptomyces griseus",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Aminoglycoside",
+          "mechanism": "30S ribosomal subunit inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Gentamicin",
+          "source": "Micromonospora purpurea",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Aminoglycoside",
+          "mechanism": "30S ribosomal subunit inhibitor",
+          "status": "FDA approved"
+        }
+      ],
+      "glycopeptides": [
+        {
+          "name": "Vancomycin",
+          "source": "Amycolatopsis orientalis",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Glycopeptide",
+          "mechanism": "D-Ala-D-Ala binding, cell wall synthesis inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Teicoplanin",
+          "source": "Actinoplanes teichomyceticus",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Glycopeptide",
+          "mechanism": "D-Ala-D-Ala binding",
+          "status": "FDA approved (EU)"
+        }
+      ],
+      "macrolides": [
+        {
+          "name": "Erythromycin",
+          "source": "Saccharopolyspora erythraea",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Macrolide",
+          "mechanism": "50S ribosomal subunit inhibitor",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Azithromycin",
+          "source": "Saccharopolyspora erythraea (semi-synthetic)",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Azalide",
+          "mechanism": "50S ribosomal subunit inhibitor",
+          "status": "FDA approved"
+        }
+      ],
+      "tetracyclines": [
+        {
+          "name": "Tetracycline",
+          "source": "Streptomyces aureofaciens",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Tetracycline",
+          "mechanism": "30S ribosomal subunit inhibitor",
+          "status": "FDA approved"
+        }
+      ],
+      "lipopeptides": [
+        {
+          "name": "Daptomycin",
+          "source": "Streptomyces roseosporus",
+          "bioactivity": ["antimicrobial"],
+          "drug_class": "Lipopeptide",
+          "mechanism": "Membrane depolarization",
+          "status": "FDA approved"
+        }
+      ],
+      "antitumor": [
+        {
+          "name": "Bleomycin",
+          "source": "Streptomyces verticillus",
+          "bioactivity": ["anticancer"],
+          "drug_class": "Glycopeptide antibiotic",
+          "mechanism": "DNA strand breakage",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Doxorubicin",
+          "source": "Streptomyces peucetius",
+          "bioactivity": ["anticancer"],
+          "drug_class": "Anthracycline",
+          "mechanism": "DNA intercalation, topoisomerase II inhibitor",
+          "status": "FDA approved"
+        }
+      ]
+    },
+    "virus": {
+      "antivirals": [
+        {
+          "name": "Ribavirin",
+          "source": "Synthetic (nucleoside analog)",
+          "bioactivity": ["antiviral"],
+          "drug_class": "Broad-spectrum antiviral",
+          "mechanism": "Inhibits viral RNA-dependent RNA polymerase",
+          "status": "FDA approved"
+        },
+        {
+          "name": "Oseltamivir",
+          "source": "Shikimic acid from Illicium verum (Star anise)",
+          "bioactivity": ["antiviral"],
+          "drug_class": "Neuraminidase inhibitor",
+          "mechanism": "Blocks viral release from host cells",
+          "status": "FDA approved"
+        }
+      ],
+      "plant_antivirals": [
+        {
+          "name": "Salicylic acid",
+          "source": "Salix species (Willow bark)",
+          "bioactivity": ["antiviral", "resistance_inducer"],
+          "drug_class": "Phenolic compound",
+          "mechanism": "Triggers systemic acquired resistance (SAR) in plants",
+          "status": "Research / Agricultural use"
+        },
+        {
+          "name": "Chitosan",
+          "source": "Crustacean shells / Fungal cell walls",
+          "bioactivity": ["antiviral", "resistance_inducer"],
+          "drug_class": "Polysaccharide",
+          "mechanism": "Elicits defense responses, inhibits viral replication",
+          "status": "EPA approved"
+        }
+      ],
+      "resistance_inducers": [
+        {
+          "name": "Harpin protein",
+          "source": "Erwinia amylovora",
+          "bioactivity": ["resistance_inducer"],
+          "drug_class": "Protein elicitor",
+          "mechanism": "Activates hypersensitive response and SAR",
+          "status": "EPA approved"
+        },
+        {
+          "name": "Laminarin",
+          "source": "Laminaria digitata (Brown algae)",
+          "bioactivity": ["antiviral", "resistance_inducer"],
+          "drug_class": "beta-1,3-glucan",
+          "mechanism": "Triggers plant defense signaling pathways",
+          "status": "EU approved"
+        },
+        {
+          "name": "Acibenzolar-S-methyl (ASM)",
+          "source": "Synthetic (benzothiadiazole analog)",
+          "bioactivity": ["resistance_inducer"],
+          "drug_class": "Plant activator",
+          "mechanism": "Mimics salicylic acid signaling, induces SAR",
+          "status": "EPA approved"
+        }
+      ]
+    }
+  },
+  "bioactivity_definitions": {
+    "antimicrobial": "Kills or inhibits growth of microorganisms",
+    "antifungal": "Kills or inhibits fungal growth",
+    "antiviral": "Inhibits viral replication",
+    "anticancer": "Inhibits cancer cell proliferation",
+    "anti_inflammatory": "Reduces inflammation",
+    "antioxidant": "Neutralizes free radicals",
+    "immunomodulatory": "Modulates immune system response",
+    "analgesic": "Relieves pain",
+    "cardiac": "Affects heart function",
+    "cholesterol_lowering": "Reduces blood cholesterol levels",
+    "resistance_inducer": "Triggers systemic plant immune response",
+    "vector_control": "Controls insect vectors that transmit viruses"
+  },
+  "research_prospects": {
+    "plant": {
+      "current_focus": [
+        "Ethnobotanical drug discovery",
+        "Sustainable cultivation methods",
+        "Semi-synthetic derivatives"
+      ],
+      "challenges": [
+        "Low compound yields",
+        "Complex extraction processes",
+        "Species conservation"
+      ]
+    },
+    "fungi": {
+      "current_focus": [
+        "Genome mining for novel compounds",
+        "Heterologous expression",
+        "Fermentation optimization"
+      ],
+      "challenges": [
+        "Cryptic gene cluster activation",
+        "Scale-up production",
+        "Regulatory pathway engineering"
+      ]
+    },
+    "bacteria": {
+      "current_focus": [
+        "Actinomycete exploration",
+        "Synthetic biology approaches",
+        "Resistance mechanism studies"
+      ],
+      "challenges": [
+        "Antibiotic resistance",
+        "Novel scaffold discovery",
+        "Unculturable bacteria access"
+      ]
+    },
+    "virus": {
+      "current_focus": [
+        "Plant resistance inducer development",
+        "RNA interference (RNAi) based antivirals",
+        "Cross-protection strategies",
+        "CRISPR-based virus resistance"
+      ],
+      "challenges": [
+        "Rapid viral mutation and evolution",
+        "Limited direct-acting plant antivirals",
+        "Vector-borne transmission control",
+        "Environmental persistence of virions"
+      ]
+    }
+  }
+}
