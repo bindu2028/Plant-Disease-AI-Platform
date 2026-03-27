@@ -1,8 +1,5 @@
-# 🌿 PlantGuard AI — Plant Disease Detection & Compound Classification
 
-Full-stack platform that uses deep-learning image classification to detect plant diseases across **5 classes** (Bacteria, Fungi, Healthy, Pests, Virus) and recommends natural compound–based treatments.
 
----
 
 ## Table of Contents
 
@@ -466,4 +463,5 @@ act -j frontend-test
 
 ## License
 
-This project is provided for educational and research purposes.
+
+
