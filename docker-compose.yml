@@ -28,13 +28,14 @@ services:
       - "5000:5000"
     environment:
       - FLASK_ENV=production
-      - DATABASE_URL=postgresql://plant_user:plant_pass@postgres:5432/plant_db
+      - MONGO_URI=mongodb://mongo:27017/plant_disease
+      - MONGO_DB_NAME=plant_disease
       - REDIS_URL=redis://redis:6379/0
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-super-secret-jwt-key-change-in-production}
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
     depends_on:
-      - postgres
+      - mongo
       - redis
     volumes:
       - ./model:/app/model:ro
@@ -49,14 +50,15 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: plant-celery
-    command: celery -A tasks.celery worker --loglevel=info --concurrency=2
+    command: celery -A tasks.celery_app:celery_app worker --loglevel=info --concurrency=2
     environment:
-      - DATABASE_URL=postgresql://plant_user:plant_pass@postgres:5432/plant_db
+      - MONGO_URI=mongodb://mongo:27017/plant_disease
+      - MONGO_DB_NAME=plant_disease
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
     depends_on:
-      - postgres
+      - mongo
       - redis
       - backend
     volumes:
@@ -72,7 +74,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: plant-celery-beat
-    command: celery -A tasks.celery beat --loglevel=info
+    command: celery -A tasks.celery_app:celery_app beat --loglevel=info
     environment:
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
@@ -101,23 +103,19 @@ services:
       timeout: 5s
       retries: 5
 
-  # PostgreSQL database
-  postgres:
-    image: postgres:15-alpine
-    container_name: plant-postgres
-    environment:
-      - POSTGRES_USER=plant_user
-      - POSTGRES_PASSWORD=plant_pass
-      - POSTGRES_DB=plant_db
+  # MongoDB database
+  mongo:
+    image: mongo:7
+    container_name: plant-mongo
     ports:
-      - "5432:5432"
+      - "27017:27017"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mongo_data:/data/db
     networks:
       - plant-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U plant_user -d plant_db"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -161,7 +159,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: plant-flower
-    command: celery -A tasks.celery flower --port=5555
+    command: celery -A tasks.celery_app:celery_app flower --port=5555
     ports:
       - "5555:5555"
     environment:
@@ -181,6 +179,6 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
+  mongo_data:
   redis_data:
   upload_data:

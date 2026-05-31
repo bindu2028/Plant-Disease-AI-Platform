@@ -1,16 +1,136 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../utils/app_motion.dart';
 import '../utils/theme.dart';
-import 'login_screen.dart';
+import 'auth_landing_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  String _safeInitial(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      return 'U';
+    }
+    return trimmed.characters.first.toUpperCase();
+  }
+
+  Future<void> _showEditProfileDialog(BuildContext context, AuthProvider authProvider) async {
+    final emailController = TextEditingController(text: authProvider.user?.email ?? '');
+    final fullNameController = TextEditingController(text: authProvider.user?.fullName ?? '');
+
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: fullNameController,
+              decoration: const InputDecoration(labelText: 'Full Name'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final success = await authProvider.updateProfile(
+                email: emailController.text.trim(),
+                fullName: fullNameController.text.trim(),
+              );
+              if (!context.mounted) {
+                return;
+              }
+              Navigator.pop(context);
+              AppMotion.showSnackBar(
+                context,
+                message: success ? 'Profile updated' : authProvider.errorMessage ?? 'Update failed',
+                backgroundColor: success ? AppColors.success : AppColors.error,
+                icon: success ? Icons.check_circle_rounded : Icons.error_outline,
+              );
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context, AuthProvider authProvider) async {
+    final currentController = TextEditingController();
+    final nextController = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Change Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: currentController,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Current Password'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: nextController,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'New Password'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final success = await authProvider.changePassword(
+                currentPassword: currentController.text,
+                newPassword: nextController.text,
+              );
+              if (!context.mounted) {
+                return;
+              }
+              Navigator.pop(context);
+              AppMotion.showSnackBar(
+                context,
+                message: success ? 'Password changed' : authProvider.errorMessage ?? 'Password change failed',
+                backgroundColor: success ? AppColors.success : AppColors.error,
+                icon: success ? Icons.lock_reset_rounded : Icons.error_outline,
+              );
+            },
+            child: const Text('Update'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
+    final fullName = (user?.fullName ?? '').trim();
+    final username = (user?.username ?? '').trim();
+    final displayName = fullName.isNotEmpty
+        ? fullName
+        : (username.isNotEmpty ? username : 'User');
+    final avatarInitial = _safeInitial(displayName);
 
     return Scaffold(
       appBar: AppBar(
@@ -48,7 +168,7 @@ class ProfileScreen extends StatelessWidget {
                     radius: 50,
                     backgroundColor: AppColors.primary.withOpacity(0.1),
                     child: Text(
-                      (user?.fullName ?? user?.username ?? 'U')[0].toUpperCase(),
+                      avatarInitial,
                       style: const TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.bold,
@@ -58,7 +178,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    user?.fullName ?? user?.username ?? 'User',
+                    displayName,
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -74,7 +194,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '@${user?.username ?? ''}',
+                    '@${username.isNotEmpty ? username : 'user'}',
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[400],
@@ -89,12 +209,12 @@ class ProfileScreen extends StatelessWidget {
             _buildMenuItem(
               icon: Icons.person_outline,
               title: 'Edit Profile',
-              onTap: () {},
+              onTap: () => _showEditProfileDialog(context, authProvider),
             ),
             _buildMenuItem(
               icon: Icons.lock_outline,
               title: 'Change Password',
-              onTap: () {},
+              onTap: () => _showChangePasswordDialog(context, authProvider),
             ),
             _buildMenuItem(
               icon: Icons.notifications_outlined,
@@ -168,7 +288,7 @@ class ProfileScreen extends StatelessWidget {
                             await authProvider.logout();
                             if (context.mounted) {
                               Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                                AppMotion.slideFadeRoute(const AuthLandingScreen()),
                                 (route) => false,
                               );
                             }

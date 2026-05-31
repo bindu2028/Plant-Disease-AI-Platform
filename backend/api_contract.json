@@ -1,0 +1,85 @@
+{
+  "name": "Plant Disease & Compound Classification API Contract",
+  "version": "1.0.0",
+  "basePath": "/api",
+  "errorFormat": {
+    "error": {
+      "code": "string",
+      "message": "string",
+      "request_id": "uuid|string|null"
+    }
+  },
+  "auth": {
+    "register": {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "request": {
+        "username": "string (required)",
+        "email": "string (required)",
+        "password": "string (required, min 8, upper/lower/digit)"
+      },
+      "response": {
+        "message": "User registered successfully",
+        "access_token": "string",
+        "refresh_token": "string",
+        "token_type": "Bearer",
+        "user": "object"
+      }
+    },
+    "login": {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": {
+        "email": "string (or username)",
+        "password": "string"
+      },
+      "response": {
+        "message": "Login successful",
+        "access_token": "string",
+        "refresh_token": "string",
+        "token_type": "Bearer",
+        "user": "object"
+      }
+    },
+    "profile": {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth": "Bearer token"
+    }
+  },
+  "prediction": {
+    "diseaseSync": {
+      "method": "POST",
+      "path": "/api/predict/disease/sync",
+      "auth": "Bearer token",
+      "request": "multipart/form-data with image",
+      "response": {
+        "status": "completed",
+        "result": {
+          "disease": "string",
+          "confidence": "number",
+          "is_healthy": "boolean",
+          "severity": "none|low|medium|high",
+          "all_predictions": "object"
+        },
+        "prediction_id": "string"
+      }
+    },
+    "compound": {
+      "method": "POST",
+      "path": "/api/predict/compound",
+      "auth": "Bearer token",
+      "request": "multipart/form-data with image"
+    },
+    "history": {
+      "method": "GET",
+      "path": "/api/predict/history",
+      "auth": "Bearer token"
+    }
+  },
+  "health": {
+    "liveness": "/health",
+    "readiness": "/health/ready",
+    "metrics": "/metrics"
+  }
+}

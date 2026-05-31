@@ -61,18 +61,18 @@ describe('App component', () => {
 
   test('renders landing page at root route when not authenticated', async () => {
     renderWithProviders(<App />, { route: '/' });
-    // Landing page should contain the brand name
-    expect(await screen.findByText(/PlantGuard/i)).toBeInTheDocument();
+    // Landing page should contain the hero heading.
+    expect(await screen.findByRole('heading', { name: /Diagnose crop stress/i })).toBeInTheDocument();
   });
 
   test('renders login page at /login', async () => {
     renderWithProviders(<App />, { route: '/login' });
-    expect(await screen.findByText(/Sign in/i)).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
   });
 
   test('renders register page at /register', async () => {
     renderWithProviders(<App />, { route: '/register' });
-    expect(await screen.findByText(/Create/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Create Account/i })).toBeInTheDocument();
   });
 
   test('renders 404 page for unknown routes', async () => {
@@ -83,6 +83,6 @@ describe('App component', () => {
   test('redirects to login when accessing protected route unauthenticated', async () => {
     renderWithProviders(<App />, { route: '/dashboard' });
     // Should redirect to login page
-    expect(await screen.findByText(/Sign in/i)).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
   });
 });

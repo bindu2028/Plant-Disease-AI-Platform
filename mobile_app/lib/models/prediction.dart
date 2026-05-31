@@ -1,10 +1,15 @@
 class PredictionResult {
-  final int? id;
+  final String? id;
   final String predictionType;
   final String predictedClass;
   final double confidence;
   final Map<String, double>? allPredictions;
   final List<Remedy>? remedies;
+  final List<String> treatment;
+  final String severity;
+  final String note;
+  final String? imageFilename;
+  final bool? isHealthyFlag;
   final String? taskId;
   final String status;
   final DateTime? createdAt;
@@ -16,14 +21,32 @@ class PredictionResult {
     required this.confidence,
     this.allPredictions,
     this.remedies,
+    this.treatment = const [],
+    this.severity = 'none',
+    this.note = '',
+    this.imageFilename,
+    this.isHealthyFlag,
     this.taskId,
     this.status = 'completed',
     this.createdAt,
   });
 
   factory PredictionResult.fromJson(Map<String, dynamic> json) {
+    final dynamic treatmentRaw = json['treatment'];
+    final List<String> treatmentList = treatmentRaw is List
+      ? treatmentRaw.map((item) => item.toString()).toList()
+      : const [];
+
+    final dynamic remediesRaw = json['remedies'];
+    final List<Remedy>? parsedRemedies = remediesRaw is List
+      ? remediesRaw
+        .whereType<Map<String, dynamic>>()
+        .map(Remedy.fromJson)
+        .toList()
+      : null;
+
     return PredictionResult(
-      id: json['id'],
+      id: json['id']?.toString(),
       predictionType: json['prediction_type'] ?? 'disease',
       predictedClass: json['predicted_class'] ?? json['disease'] ?? '',
       confidence: (json['confidence'] ?? 0.0).toDouble(),
@@ -31,9 +54,12 @@ class PredictionResult {
           ? Map<String, double>.from(
               json['all_predictions'].map((k, v) => MapEntry(k, v.toDouble())))
           : null,
-      remedies: json['remedies'] != null
-          ? (json['remedies'] as List).map((r) => Remedy.fromJson(r)).toList()
-          : null,
+      remedies: parsedRemedies,
+      treatment: treatmentList,
+      severity: (json['severity'] ?? 'none').toString(),
+      note: (json['note'] ?? '').toString(),
+      imageFilename: json['image_filename']?.toString(),
+      isHealthyFlag: json['is_healthy'] as bool?,
       taskId: json['task_id'],
       status: json['status'] ?? 'completed',
       createdAt: json['created_at'] != null
@@ -42,7 +68,7 @@ class PredictionResult {
     );
   }
 
-  bool get isHealthy => predictedClass.toLowerCase() == 'healthy';
+  bool get isHealthy => isHealthyFlag ?? predictedClass.toLowerCase() == 'healthy';
   
   String get displayName {
     return predictedClass.replaceAll('_', ' ').toUpperCase();

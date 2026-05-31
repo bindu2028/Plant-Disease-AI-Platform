@@ -29,6 +29,10 @@ const features = [
 function Landing() {
   return (
     <div className="landing">
+      <div className="landing-bg-orb orb-a" aria-hidden="true" />
+      <div className="landing-bg-orb orb-b" aria-hidden="true" />
+      <div className="landing-bg-grid" aria-hidden="true" />
+
       {/* Hero */}
       <section className="hero">
         <nav className="hero-nav container">
@@ -43,24 +47,43 @@ function Landing() {
         </nav>
 
         <div className="hero-content container">
-          <div className="hero-badge">🔬 AI-Powered Plant Health Platform</div>
-          <h1 className="hero-title">
-            Identify Plant Diseases<br />
-            <span className="hero-highlight">&amp; Natural Drug Compounds</span>
-          </h1>
-          <p className="hero-desc">
-            An intelligent platform for the identification of plant diseases and 
-            classification of natural drug compounds sourced from plants, fungi, 
-            and bacteria — powered by deep learning.
-          </p>
-          <div className="hero-actions">
-            <Link to="/register" className="btn btn-primary btn-lg">
-              Start Scanning <FiArrowRight />
-            </Link>
-            <Link to="/login" className="btn btn-secondary btn-lg">
-              Sign In
-            </Link>
+          <div className="hero-badge">Research-grade vision for field-ready farming</div>
+          <div className="hero-layout">
+            <div className="hero-main">
+              <h1 className="hero-title">
+                Diagnose crop stress,
+                <span className="hero-highlight"> map bio-compounds,</span>
+                and act before yield drops.
+              </h1>
+              <p className="hero-desc">
+                PlantGuard AI blends disease classification and natural compound intelligence into one
+                fast workflow built for researchers, agronomists, and growers.
+              </p>
+              <div className="hero-actions">
+                <Link to="/register" className="btn btn-primary btn-lg">
+                  Open Diagnostic Studio <FiArrowRight />
+                </Link>
+                <Link to="/login" className="btn btn-secondary btn-lg">
+                  Continue Session
+                </Link>
+              </div>
+            </div>
+
+            <aside className="hero-panel card" aria-label="Live capabilities">
+              <h3>Live Capability Matrix</h3>
+              <div className="hero-pill-row">
+                <span className="hero-pill">Disease AI</span>
+                <span className="hero-pill">Leaf Validation</span>
+                <span className="hero-pill">Compound Signals</span>
+              </div>
+              <ul className="hero-panel-list">
+                <li>Classifies 5 disease categories from leaf images</li>
+                <li>Returns confidence and severity estimate</li>
+                <li>Suggests remedy and treatment pathways</li>
+              </ul>
+            </aside>
           </div>
+
           <div className="hero-stats">
             <div className="hero-stat">
               <span className="hero-stat-value">95%+</span>
@@ -94,6 +117,13 @@ function Landing() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="insight-strip container">
+        <div className="insight-chip">Built for field diagnostics</div>
+        <div className="insight-chip">Transfer-learning based models</div>
+        <div className="insight-chip">Fast REST API responses</div>
+        <div className="insight-chip">Responsive web + mobile flow</div>
       </section>
 
       {/* How it works */}

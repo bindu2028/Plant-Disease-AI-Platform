@@ -1,0 +1,22 @@
+================================================================================
+PLANT DISEASE DETECTION - MODEL CLASSIFICATION REPORT
+================================================================================
+
+Overall Accuracy: 0.9533 (95.33%)
+
+              precision    recall  f1-score   support
+
+    Bacteria       1.00      1.00      1.00        30
+       Fungi       1.00      0.97      0.98        30
+     Healthy       1.00      0.87      0.93        30
+  Not a Leaf       0.00      0.00      0.00         0
+       Pests       0.91      0.97      0.94        30
+       Virus       1.00      0.97      0.98        30
+
+    accuracy                           0.95       150
+   macro avg       0.82      0.79      0.81       150
+weighted avg       0.98      0.95      0.97       150
+
+
+Total Samples Evaluated: 150
+Errors: 0

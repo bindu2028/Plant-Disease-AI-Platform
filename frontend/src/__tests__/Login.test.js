@@ -88,7 +88,7 @@ describe('Login page', () => {
       fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
     });
 
-    expect(api.post).toHaveBeenCalledWith('/auth/login', {
+    expect(api.post).toHaveBeenCalledWith('/api/auth/login', {
       email: 'test@test.com',
       password: 'password123',
     });

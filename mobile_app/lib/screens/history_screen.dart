@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/prediction_provider.dart';
 import '../models/prediction.dart';
+import '../services/api_service.dart';
+import '../utils/app_motion.dart';
 import '../utils/theme.dart';
+import 'prediction_detail_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -13,6 +16,9 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final TextEditingController _searchController = TextEditingController();
+  String _statusFilter = 'all';
+  final ApiService _apiService = ApiService();
 
   @override
   void initState() {
@@ -30,6 +36,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
   @override
   void dispose() {
     _tabController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -50,6 +57,8 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
       ),
       body: Consumer<PredictionProvider>(
         builder: (context, provider, _) {
+          final visibleList = _applyFilters(provider.history);
+
           if (provider.history.isEmpty) {
             return const Center(
               child: Column(
@@ -78,15 +87,52 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
             );
           }
 
-          return TabBarView(
-            controller: _tabController,
+          return Column(
             children: [
-              _buildHistoryList(provider.history),
-              _buildHistoryList(
-                provider.history.where((p) => p.predictionType == 'disease').toList(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search prediction class...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              setState(() => _searchController.clear());
+                            },
+                          ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
-              _buildHistoryList(
-                provider.history.where((p) => p.predictionType == 'compound').toList(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Row(
+                  children: [
+                    _filterChip('all', 'All'),
+                    const SizedBox(width: 8),
+                    _filterChip('healthy', 'Healthy'),
+                    const SizedBox(width: 8),
+                    _filterChip('issues', 'Issues'),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildHistoryList(visibleList),
+                    _buildHistoryList(
+                      visibleList.where((p) => p.predictionType == 'disease').toList(),
+                    ),
+                    _buildHistoryList(
+                      visibleList.where((p) => p.predictionType == 'compound').toList(),
+                    ),
+                  ],
+                ),
               ),
             ],
           );
@@ -98,7 +144,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
   Widget _buildHistoryList(List<PredictionResult> predictions) {
     if (predictions.isEmpty) {
       return const Center(
-        child: Text('No predictions in this category'),
+        child: Text('No predictions match current filters'),
       );
     }
 
@@ -145,16 +191,17 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
         ],
       ),
       child: ListTile(
+        onTap: prediction.id == null
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  AppMotion.slideFadeRoute(
+                    PredictionDetailScreen(predictionId: prediction.id!),
+                  ),
+                );
+              },
         contentPadding: const EdgeInsets.all(16),
-        leading: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: statusColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(statusIcon, color: statusColor),
-        ),
+        leading: _buildLeading(prediction, statusColor, statusIcon),
         title: Text(
           prediction.displayName,
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -166,6 +213,15 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
             Text(
               'Confidence: ${prediction.confidencePercentage}',
               style: TextStyle(color: Colors.grey[600], fontSize: 12),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              isHealthy ? 'Status: Healthy' : 'Status: Attention needed',
+              style: TextStyle(
+                color: isHealthy ? AppColors.success : AppColors.warning,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             if (prediction.createdAt != null) ...[
               const SizedBox(height: 2),
@@ -193,6 +249,73 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
         ),
       ),
     );
+  }
+
+  Widget _buildLeading(PredictionResult prediction, Color statusColor, IconData statusIcon) {
+    if (prediction.imageFilename != null && prediction.imageFilename!.isNotEmpty) {
+      final imageUrl = _apiService.getPredictionImageUrl(prediction.imageFilename!);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          imageUrl,
+          width: 48,
+          height: 48,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(statusIcon, color: statusColor),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: statusColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(statusIcon, color: statusColor),
+    );
+  }
+
+  Widget _filterChip(String value, String label) {
+    final selected = _statusFilter == value;
+    return ChoiceChip(
+      selected: selected,
+      label: Text(label),
+      onSelected: (_) => setState(() => _statusFilter = value),
+    );
+  }
+
+  List<PredictionResult> _applyFilters(List<PredictionResult> list) {
+    final query = _searchController.text.trim().toLowerCase();
+
+    return list.where((item) {
+      if (query.isNotEmpty) {
+        final classMatch = item.predictedClass.toLowerCase().contains(query);
+        final typeMatch = item.predictionType.toLowerCase().contains(query);
+        if (!classMatch && !typeMatch) {
+          return false;
+        }
+      }
+
+      if (_statusFilter == 'healthy' && item.predictedClass.toLowerCase() != 'healthy') {
+        return false;
+      }
+
+      if (_statusFilter == 'issues' && item.predictedClass.toLowerCase() == 'healthy') {
+        return false;
+      }
+
+      return true;
+    }).toList();
   }
 
   String _formatDate(DateTime date) {

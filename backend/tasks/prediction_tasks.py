@@ -28,12 +28,12 @@ def predict_disease_async(self, image_path, user_id=None):
         
         model_path = os.path.join(
             os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-            'model', 'plant_disease_model.h5'
+            'model', 'plant_disease_model.pth'
         )
         
         self.update_state(state='PROCESSING', meta={'status': 'Running prediction...'})
         
-        model = load_disease_model(model_path)
+        model = load_disease_model(model_path if os.path.exists(model_path) else None)
         result = predict_disease(model, image_path)
         
         # Load remedies if disease detected

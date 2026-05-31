@@ -6,6 +6,8 @@ from datetime import timedelta
 class Config:
     """Base configuration."""
     SECRET_KEY = os.environ.get('SECRET_KEY', 'your-super-secret-key-change-in-production')
+    APP_ENV = os.environ.get('APP_ENV', os.environ.get('FLASK_ENV', 'development'))
+    LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
     
     # JWT Settings
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'jwt-secret-key-change-in-production')
@@ -39,6 +41,10 @@ class Config:
     # MongoDB
     MONGO_URI = os.environ.get('MONGO_URI', 'mongodb://localhost:27017')
     MONGO_DB_NAME = os.environ.get('MONGO_DB_NAME', 'plant_disease')
+
+    # CORS allowlist (comma-separated). Defaults to localhost frontend.
+    _cors_origins = os.environ.get('CORS_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000')
+    CORS_ORIGINS = [origin.strip() for origin in _cors_origins.split(',') if origin.strip()]
 
 
 class DevelopmentConfig(Config):

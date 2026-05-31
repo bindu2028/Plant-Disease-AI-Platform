@@ -1,8 +1,9 @@
 class ApiConstants {
-  // Base URL - Change this to your server URL
-  static const String baseUrl = 'http://10.0.2.2:5000'; // Android emulator localhost
-  // static const String baseUrl = 'http://localhost:5000'; // iOS simulator
-  // static const String baseUrl = 'https://your-production-server.com';
+  // Override using: flutter run --dart-define=API_BASE_URL=http://192.168.1.3:5000
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://192.168.1.3:5000',
+  );
   
   // Auth endpoints
   static const String login = '/api/auth/login';

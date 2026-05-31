@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../utils/app_motion.dart';
 import '../utils/theme.dart';
 import 'register_screen.dart';
 import 'home_screen.dart';
@@ -34,9 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (success && mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
+        Navigator.of(context).pushReplacement(AppMotion.slideFadeRoute(const HomeScreen()));
       }
     }
   }
@@ -50,42 +49,52 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 48),
-              // Logo
+              const SizedBox(height: 32),
               Center(
                 child: Container(
-                  width: 100,
-                  height: 100,
+                  width: 108,
+                  height: 108,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(25),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF1F5D49), Color(0xFF3A8B64)],
+                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(0.28),
+                        blurRadius: 22,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
                   ),
                   child: const Icon(
                     Icons.eco,
-                    size: 56,
-                    color: AppColors.primary,
+                    size: 58,
+                    color: Colors.white,
                   ),
                 ),
               ),
               const SizedBox(height: 32),
               const Text(
-                'Welcome Back',
+                'Welcome To PlantGuard',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'Sign in to continue',
+                'Sign in to analyze crops and track results',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 40),
               
               // Form
               Form(
@@ -172,18 +181,10 @@ class _LoginScreenState extends State<LoginScreen> {
               // Login button
               Consumer<AuthProvider>(
                 builder: (context, auth, _) {
-                  return ElevatedButton(
+                  return MotionButton(
                     onPressed: auth.status == AuthStatus.loading ? null : _login,
-                    child: auth.status == AuthStatus.loading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Sign In'),
+                    loading: auth.status == AuthStatus.loading,
+                    child: const Text('Sign In'),
                   );
                 },
               ),
@@ -199,9 +200,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   GestureDetector(
                     onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                      );
+                      AppMotion.lightTap();
+                      Navigator.of(context).push(AppMotion.slideFadeRoute(const RegisterScreen()));
                     },
                     child: const Text(
                       'Sign Up',

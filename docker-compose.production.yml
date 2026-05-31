@@ -1,0 +1,32 @@
+services:
+  backend:
+    environment:
+      - APP_ENV=production
+      - FLASK_ENV=production
+      - LOG_LEVEL=INFO
+      - CORS_ORIGINS=https://your-domain.example
+    ports: []
+    expose:
+      - "5000"
+    restart: always
+
+  frontend:
+    ports: []
+    expose:
+      - "3000"
+    restart: always
+
+  celery-worker:
+    restart: always
+
+  celery-beat:
+    restart: always
+
+  mongo:
+    restart: always
+
+  redis:
+    restart: always
+
+  nginx:
+    restart: always

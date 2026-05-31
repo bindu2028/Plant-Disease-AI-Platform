@@ -1,0 +1,19 @@
+{
+  "val_accuracy": 0.9688888888888889,
+  "train_samples": 5100,
+  "val_samples": 900,
+  "img_size": 224,
+  "batch_size": 32,
+  "epochs_phase1": 6,
+  "epochs_phase2": 3,
+  "learning_rate": 0.0008,
+  "fine_tune_learning_rate": 8e-06,
+  "max_per_class": 1200,
+  "class_names": [
+    "Bacteria",
+    "Fungi",
+    "Healthy",
+    "Pests",
+    "Virus"
+  ]
+}

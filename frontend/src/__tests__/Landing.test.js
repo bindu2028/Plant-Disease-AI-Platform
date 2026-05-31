@@ -20,26 +20,22 @@ function renderLanding() {
 describe('Landing page', () => {
   test('renders brand name and tagline', () => {
     renderLanding();
-    expect(screen.getByText(/PlantGuard/i)).toBeInTheDocument();
+    expect(screen.getByText(/Research-grade vision for field-ready farming/i)).toBeInTheDocument();
   });
 
   test('renders call-to-action buttons', () => {
     renderLanding();
-    const links = screen.getAllByRole('link');
-    const texts = links.map((l) => l.textContent.toLowerCase());
-    // Should have a Get Started or Sign Up link
-    expect(texts.some((t) => t.includes('start') || t.includes('sign') || t.includes('register'))).toBe(true);
+    expect(screen.getByRole('link', { name: /Open Diagnostic Studio/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Get Started/i })).toBeInTheDocument();
   });
 
   test('displays stats section with correct class count', () => {
     renderLanding();
-    // We updated to 5 disease classes
-    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getByText(/Disease Classes/i)).toBeInTheDocument();
   });
 
   test('displays feature cards', () => {
     renderLanding();
-    // Check for common feature keywords
-    expect(screen.getByText(/AI/i)).toBeInTheDocument();
+    expect(screen.getByText(/AI Plant Scanning/i)).toBeInTheDocument();
   });
 });

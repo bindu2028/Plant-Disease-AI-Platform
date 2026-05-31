@@ -5,11 +5,47 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 import os
 import uuid
 import json
+import tempfile
 
 from tasks.prediction_tasks import predict_disease_async, predict_compound_async
 from models.user import PredictionHistory, User
 
 prediction_bp = Blueprint('prediction', __name__, url_prefix='/api/predict')
+
+
+def _app_root():
+    """Backend app root inside runtime container/workdir."""
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+
+def _project_root():
+    """Best-effort project root across local and container layouts."""
+    app_root = _app_root()
+    parent_root = os.path.abspath(os.path.join(app_root, '..'))
+
+    # Docker layout: backend runs from /app and model is mounted at /app/model.
+    if os.path.isdir(os.path.join(app_root, 'model')):
+        return app_root
+
+    # Local layout: backend lives in <repo>/backend and model is in <repo>/model.
+    if os.path.isdir(os.path.join(parent_root, 'model')):
+        return parent_root
+
+    return parent_root
+
+
+def _model_dir():
+    return os.path.join(_project_root(), 'model')
+
+
+def _upload_candidates():
+    configured = current_app.config.get('UPLOAD_FOLDER', 'uploads')
+    return [
+        os.path.abspath(configured),
+        os.path.join(tempfile.gettempdir(), 'plant-uploads'),
+        os.path.join(_app_root(), 'uploads'),
+        os.path.join(_project_root(), 'uploads'),
+    ]
 
 
 def allowed_file(filename):
@@ -27,13 +63,26 @@ def save_uploaded_file(file):
     ext = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else 'jpg'
     filename = f"{uuid.uuid4()}.{ext}"
     filepath = os.path.join(upload_folder, filename)
-    
-    file.save(filepath)
+
+    try:
+        file.save(filepath)
+    except PermissionError:
+        # Docker bind/named volumes can be non-writable for non-root users.
+        fallback_folder = os.path.join(tempfile.gettempdir(), 'plant-uploads')
+        os.makedirs(fallback_folder, exist_ok=True)
+        current_app.logger.warning(
+            'Upload folder %s not writable. Falling back to %s',
+            upload_folder,
+            fallback_folder,
+        )
+        current_app.config['UPLOAD_FOLDER'] = fallback_folder
+        filepath = os.path.join(fallback_folder, filename)
+        file.save(filepath)
+
     return filepath
 
 
 @prediction_bp.route('/disease', methods=['POST'])
-@jwt_required()
 def predict_disease():
     """
     Predict plant disease from uploaded image.
@@ -50,7 +99,13 @@ def predict_disease():
     if not allowed_file(file.filename):
         return jsonify({'error': 'File type not allowed. Use: png, jpg, jpeg, gif'}), 400
     
-    user_id = get_jwt_identity()
+    # Support dev mode without JWT: in DEV_MODE, use a dummy user id
+    if current_app.config.get('DEV_MODE', False):
+        user_id = 'dev-user'
+    else:
+        user_id = get_jwt_identity()
+        if not user_id:
+            return jsonify({'error': 'Unauthorized'}), 401
     
     try:
         filepath = save_uploaded_file(file)
@@ -69,7 +124,6 @@ def predict_disease():
 
 
 @prediction_bp.route('/disease/sync', methods=['POST'])
-@jwt_required()
 def predict_disease_sync():
     """
     Synchronous disease prediction (for quick results).
@@ -86,7 +140,12 @@ def predict_disease_sync():
     if not allowed_file(file.filename):
         return jsonify({'error': 'File type not allowed'}), 400
     
-    user_id = get_jwt_identity()
+    if current_app.config.get('DEV_MODE', False):
+        user_id = 'dev-user'
+    else:
+        user_id = get_jwt_identity()
+        if not user_id:
+            return jsonify({'error': 'Unauthorized'}), 401
     
     try:
         filepath = save_uploaded_file(file)
@@ -96,7 +155,7 @@ def predict_disease_sync():
         # Load trained PyTorch model
         try:
             import sys
-            model_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'model')
+            model_dir = _model_dir()
             if model_dir not in sys.path:
                 sys.path.insert(0, model_dir)
             from predict import load_disease_model, predict_disease as do_predict, get_treatment_recommendations
@@ -120,15 +179,18 @@ def predict_disease_sync():
             else:
                 result['treatment'] = ['Plant is healthy - maintain good practices']
         except Exception as model_err:
-            current_app.logger.error(f'Model prediction failed: {model_err}')
-            return jsonify({'error': 'Model not available. Please train the model first.'}), 500
+            current_app.logger.exception('Model prediction failed: %s', model_err)
+            if os.path.exists(filepath):
+                os.remove(filepath)
+            return jsonify({
+                'error': 'Model is unavailable for reliable prediction. Please ensure model/plant_disease_model.pth and model/class_labels.json are present and restart backend.',
+                'details': str(model_err),
+            }), 503
         
         # Add remedies
         disease_key = result.get('disease', 'healthy').lower()
         if disease_key != 'healthy':
-            remedies_path = os.path.join(
-                os.path.dirname(os.path.dirname(__file__)), '..', 'utils', 'remedies.json'
-            )
+            remedies_path = os.path.join(_project_root(), 'utils', 'remedies.json')
             if os.path.exists(remedies_path):
                 with open(remedies_path, 'r') as f:
                     remedies = json.load(f)
@@ -166,8 +228,11 @@ def predict_disease_sync():
 @prediction_bp.route('/images/<filename>', methods=['GET'])
 def serve_upload(filename):
     """Serve an uploaded image by its saved filename."""
-    upload_folder = os.path.abspath(current_app.config.get('UPLOAD_FOLDER', 'uploads'))
-    return send_from_directory(upload_folder, filename)
+    for folder in _upload_candidates():
+        file_path = os.path.join(folder, filename)
+        if os.path.exists(file_path):
+            return send_from_directory(folder, filename)
+    return jsonify({'error': 'Image not found'}), 404
 
 
 def _analyze_image_heuristic(filepath):
@@ -246,9 +311,7 @@ def _analyze_image_heuristic(filepath):
 
 
 def _load_compound_database():
-    db_path = os.path.join(
-        os.path.dirname(os.path.dirname(__file__)), '..', 'model', 'compound_classifier', 'compound_database.json'
-    )
+    db_path = os.path.join(_model_dir(), 'compound_classifier', 'compound_database.json')
     if not os.path.exists(db_path):
         return {}
     with open(db_path, 'r', encoding='utf-8') as f:
@@ -261,7 +324,7 @@ def _analyze_compound_heuristic(filepath):
     import numpy as np
     import sys
 
-    model_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), '..', 'model')
+    model_dir = _model_dir()
     if model_dir not in sys.path:
         sys.path.insert(0, model_dir)
 
@@ -338,26 +401,125 @@ def _analyze_compound_heuristic(filepath):
 
 
 @prediction_bp.route('/compound', methods=['POST'])
-@jwt_required()
 def predict_compound():
     """
     Classify likely plant-derived compound type from uploaded image.
     Returns a synchronous result so the web UI can render immediately.
     """
+    # determine user identity early so it's available for both SMILES and image flows
+    if current_app.config.get('DEV_MODE', False):
+        user_id = 'dev-user'
+    else:
+        user_id = get_jwt_identity()
+        if not user_id:
+            return jsonify({'error': 'Unauthorized'}), 401
+
+    # If caller sent JSON with a SMILES string, handle that first (works in DEV_MODE and normal mode)
+    if request.is_json:
+        body = request.get_json(silent=True) or {}
+        smiles = body.get('smiles')
+        if smiles:
+            try:
+                import sys
+                model_dir = _model_dir()
+                if model_dir not in sys.path:
+                    sys.path.insert(0, model_dir)
+                from infer_smiles import predict_smiles
+                pred_idx, classes, probs = predict_smiles(smiles)
+                label = classes[pred_idx]
+                src_map = {0: 'plant', 1: 'fungi', 2: 'bacteria'}
+                source = src_map.get(pred_idx, 'unknown')
+                result = {
+                    'compound_type': 'unknown',
+                    'classification': source,
+                    'confidence': max(probs) if probs else None,
+                    'source': source,
+                    'is_leaf': True,
+                    'all_predictions': {str(classes[i]): float(probs[i]) for i in range(len(classes))} if probs else {},
+                }
+                # Save history (skip DB writes in DEV_MODE)
+                if current_app.config.get('DEV_MODE', False):
+                    prediction_id = None
+                else:
+                    saved_filename = None
+                    prediction = PredictionHistory.create(
+                        user_id=user_id,
+                        image_filename=saved_filename or '',
+                        prediction_type='compound',
+                        predicted_class=result['classification'],
+                        confidence=result.get('confidence', 0.0),
+                        all_predictions=result.get('all_predictions', {}),
+                        status='completed',
+                        note='SMILES-based compound classification',
+                        category=result.get('classification', ''),
+                    )
+                    prediction_id = prediction.id
+                return jsonify({'status': 'completed', 'result': result, 'prediction_id': prediction_id}), 200
+            except Exception as ex:
+                current_app.logger.exception('SMILES classifier failed: %s', ex)
+                return jsonify({'error': 'SMILES classifier unavailable', 'details': str(ex)}), 503
+
     if 'image' not in request.files:
         return jsonify({'error': 'No image file provided'}), 400
-    
+
     file = request.files['image']
-    
+
     if file.filename == '':
         return jsonify({'error': 'No file selected'}), 400
-    
+
     if not allowed_file(file.filename):
         return jsonify({'error': 'File type not allowed'}), 400
     
-    user_id = get_jwt_identity()
+    if current_app.config.get('DEV_MODE', False):
+        user_id = 'dev-user'
+    else:
+        user_id = get_jwt_identity()
+        if not user_id:
+            return jsonify({'error': 'Unauthorized'}), 401
     
     try:
+        # If the caller provided a SMILES string in JSON, run the SMILES classifier.
+        if request.is_json:
+            body = request.get_json(silent=True) or {}
+            smiles = body.get('smiles')
+            if smiles:
+                try:
+                    import sys
+                    model_dir = _model_dir()
+                    if model_dir not in sys.path:
+                        sys.path.insert(0, model_dir)
+                    from infer_smiles import predict_smiles, predict_proba_smiles
+                    pred_idx, classes, probs = predict_smiles(smiles)
+                    label = classes[pred_idx]
+                    # Map numeric labels (0/1/2) to human-readable sources used earlier
+                    src_map = {0: 'plant', 1: 'fungi', 2: 'bacteria'}
+                    source = src_map.get(pred_idx, 'unknown')
+                    result = {
+                        'compound_type': 'unknown',
+                        'classification': source,
+                        'confidence': max(probs) if probs else None,
+                        'source': source,
+                        'is_leaf': True,
+                        'all_predictions': {str(classes[i]): float(probs[i]) for i in range(len(classes))} if probs else {},
+                    }
+                    saved_filename = None
+                    prediction = PredictionHistory.create(
+                        user_id=user_id,
+                        image_filename=saved_filename or '',
+                        prediction_type='compound',
+                        predicted_class=result['classification'],
+                        confidence=result.get('confidence', 0.0),
+                        all_predictions=result.get('all_predictions', {}),
+                        status='completed',
+                        note='SMILES-based compound classification',
+                        category=result.get('classification', ''),
+                    )
+
+                    return jsonify({'status': 'completed', 'result': result, 'prediction_id': prediction.id}), 200
+                except Exception as ex:
+                    current_app.logger.exception('SMILES classifier failed: %s', ex)
+                    return jsonify({'error': 'SMILES classifier unavailable', 'details': str(ex)}), 503
+
         filepath = save_uploaded_file(file)
 
         result = _analyze_compound_heuristic(filepath)
@@ -371,28 +533,39 @@ def predict_compound():
             }), 400
 
         saved_filename = os.path.basename(filepath)
-        prediction = PredictionHistory.create(
-            user_id=user_id,
-            image_filename=saved_filename,
-            prediction_type='compound',
-            predicted_class=result['classification'],
-            confidence=result['confidence'],
-            all_predictions=result.get('all_predictions', {}),
-            status='completed',
-            note=result.get('note', ''),
-            category=result.get('category', ''),
-        )
+        if current_app.config.get('DEV_MODE', False):
+            prediction_id = None
+        else:
+            prediction = PredictionHistory.create(
+                user_id=user_id,
+                image_filename=saved_filename,
+                prediction_type='compound',
+                predicted_class=result['classification'],
+                confidence=result['confidence'],
+                all_predictions=result.get('all_predictions', {}),
+                status='completed',
+                note=result.get('note', ''),
+                category=result.get('category', ''),
+            )
+            prediction_id = prediction.id
 
         return jsonify({
             'status': 'completed',
             'result': result,
-            'prediction_id': prediction.id,
+            'prediction_id': prediction_id,
         }), 200
         
     except Exception as e:
         if 'filepath' in locals() and os.path.exists(filepath):
             os.remove(filepath)
         return jsonify({'error': str(e)}), 500
+
+
+
+# NOTE: Dev-only unprotected endpoint removed. Use `tools/local_smiles_api.py`
+# for quick local testing or call the protected `/api/predict/compound` route
+# with a valid access token. Leaving an unprotected prediction endpoint in
+# the production backend would be a security risk.
 
 
 @prediction_bp.route('/history', methods=['GET'])

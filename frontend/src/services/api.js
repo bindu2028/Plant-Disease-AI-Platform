@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE = process.env.REACT_APP_API_URL || '';
 export { API_BASE };
 
 const api = axios.create({
@@ -23,8 +23,12 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const requestUrl = originalRequest?.url || '';
+    const isAuthEndpoint = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh'].some((path) =>
+      requestUrl.includes(path)
+    );
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest?._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
       const refreshToken = localStorage.getItem('refresh_token');
 
@@ -40,10 +44,11 @@ api.interceptors.response.use(
         } catch (refreshError) {
           localStorage.removeItem('access_token');
           localStorage.removeItem('refresh_token');
-          window.location.href = '/login';
+          return Promise.reject(refreshError);
         }
       } else {
-        window.location.href = '/login';
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
       }
     }
 
@@ -79,6 +84,10 @@ export const predictionService = {
     });
   },
 
+  async predictCompoundBySmiles(smiles) {
+    return api.post('/api/predict/compound', { smiles });
+  },
+
   async getHistory(page = 1, limit = 10) {
     return api.get(`/api/predict/history?page=${page}&limit=${limit}`);
   },
@@ -91,15 +100,15 @@ export const predictionService = {
 // Task service
 export const taskService = {
   async getStatus(taskId) {
-    return api.get(`/api/tasks/${taskId}/status`);
+    return api.get(`/api/tasks/status/${taskId}`);
   },
 
   async getResult(taskId) {
-    return api.get(`/api/tasks/${taskId}/result`);
+    return api.get(`/api/tasks/result/${taskId}`);
   },
 
   async cancelTask(taskId) {
-    return api.post(`/api/tasks/${taskId}/cancel`);
+    return api.post(`/api/tasks/cancel/${taskId}`);
   },
 };
 

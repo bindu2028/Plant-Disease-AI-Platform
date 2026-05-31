@@ -1,0 +1,27 @@
+services:
+  backend:
+    environment:
+      - APP_ENV=staging
+      - FLASK_ENV=production
+      - LOG_LEVEL=INFO
+      - CORS_ORIGINS=http://localhost:3000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://192.168.1.6:5000/health/ready')"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  frontend:
+    restart: unless-stopped
+
+  celery-worker:
+    restart: unless-stopped
+
+  celery-beat:
+    restart: unless-stopped
+
+  mongo:
+    restart: unless-stopped
+
+  redis:
+    restart: unless-stopped

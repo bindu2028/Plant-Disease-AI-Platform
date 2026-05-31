@@ -29,6 +29,28 @@ _transform = transforms.Compose([
                          [0.229, 0.224, 0.225]),
 ])
 
+_tta_transforms = [
+    transforms.Compose([
+        transforms.Resize(256),
+        transforms.CenterCrop(IMG_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+    ]),
+    transforms.Compose([
+        transforms.Resize(288),
+        transforms.CenterCrop(IMG_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+    ]),
+    transforms.Compose([
+        transforms.Resize(256),
+        transforms.CenterCrop(IMG_SIZE),
+        transforms.RandomHorizontalFlip(p=1.0),
+        transforms.ToTensor(),
+        transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+    ]),
+]
+
 
 def load_class_labels(labels_path=None):
     global _labels_cache
@@ -59,7 +81,7 @@ def _build_model(num_classes=5):
 
 
 def load_disease_model(model_path=None):
-    global _model_cache
+    global _model_cache, _labels_cache
     if _model_cache is not None:
         return _model_cache
 
@@ -75,6 +97,8 @@ def load_disease_model(model_path=None):
     print(f"Loading model from: {model_path}")
     checkpoint = torch.load(model_path, map_location='cpu', weights_only=False)
     class_names = checkpoint.get('class_names', list(DEFAULT_CLASS_LABELS.values()))
+    # Keep label mapping coupled to the loaded checkpoint to avoid stale JSON mismatches.
+    _labels_cache = {i: name for i, name in enumerate(class_names)}
     model = _build_model(num_classes=len(class_names))
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
@@ -86,6 +110,13 @@ def load_disease_model(model_path=None):
 def preprocess_image(img_path):
     img = Image.open(img_path).convert('RGB')
     return _transform(img).unsqueeze(0)  # (1, 3, 224, 224)
+
+
+def preprocess_image_tta(img_path):
+    """Create a small TTA batch for more stable real-world predictions."""
+    img = Image.open(img_path).convert('RGB')
+    tensors = [t(img) for t in _tta_transforms]
+    return torch.stack(tensors, dim=0)
 
 
 def _check_is_leaf_image(img_path):
@@ -112,6 +143,21 @@ def _check_is_leaf_image(img_path):
     color_std = arr.std()
     hsv = np.array(img.convert('HSV'), dtype=np.float32)
     h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    # Skin-tone detection helps reject hands, fingers, and other non-leaf objects
+    # that may still contain some green from the background.
+    skin_rgb = (
+        (r > 95) & (g > 40) & (b > 20) &
+        (r > g) & (r > b) &
+        ((np.maximum.reduce([r, g, b]) - np.minimum.reduce([r, g, b])) > 15) &
+        (np.abs(r - g) > 15)
+    )
+    skin_hsv = (
+        (h >= 0) & (h <= 35) &
+        (s >= 20) & (s <= 180) &
+        (v >= 40)
+    )
+    skin_ratio = float((skin_rgb & skin_hsv).sum() / total_pixels)
 
     # PIL HSV hue is [0, 255], where green is roughly [35, 95] deg => [25, 67]
     green_hue = (h >= 24) & (h <= 72) & (s >= 38) & (v >= 28)
@@ -154,6 +200,7 @@ def _check_is_leaf_image(img_path):
         'green_ratio': float(green_ratio),
         'plant_color_ratio': float(plant_color_ratio),
         'hsv_plant_ratio': float(hsv_plant_ratio),
+        'skin_ratio': skin_ratio,
         'color_std': float(color_std),
         'sat_mean': sat_mean,
         'low_sat_ratio': low_sat_ratio,
@@ -172,6 +219,23 @@ def _check_is_leaf_image(img_path):
         return False, details
 
     if plant_color_ratio < 0.10 and hsv_plant_ratio < 0.10:
+        return False, details
+
+    # Real leaves usually contribute at least a little green signal somewhere in the frame.
+    # This rejects brown/black man-made objects such as keyboards that otherwise match the texture heuristics.
+    if green_ratio < 0.035 and hsv_plant_ratio < 0.18 and plant_color_ratio < 0.70:
+        return False, details
+
+    # Hard reject for the observed keyboard/desk failure mode:
+    # almost no green, but high skin-tone or strong repetitive texture response.
+    if green_ratio < 0.02 and skin_ratio > 0.20:
+        return False, details
+
+    if green_ratio < 0.01 and plant_color_ratio > 0.60 and edge_density > 6.5:
+        return False, details
+
+    # Strongly reject skin-dominant photos, even if they contain a small amount of green.
+    if skin_ratio > 0.08 and plant_color_ratio < 0.60:
         return False, details
 
     if max_channel_corr < 0.12:
@@ -194,21 +258,66 @@ def _check_is_leaf_image(img_path):
     if plant_color_ratio > 0.24 and hsv_plant_ratio > 0.22 and edge_density > 4.3 and center_plant_ratio > 0.11:
         return True, details
 
+    # Skin-tone photos with weak plant evidence are not leaf images.
+    if skin_ratio > 0.05 and plant_color_ratio < 0.25:
+        return False, details
+
     return False, details
 
 
+def _estimate_leaf_lesion_ratio(img_path):
+    """Estimate visible lesion ratio (brown/dark/purple spots) on likely leaf regions."""
+    import numpy as np
+
+    img = Image.open(img_path).convert('RGB').resize((224, 224))
+    arr = np.array(img, dtype=np.float32)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+
+    hsv = np.array(img.convert('HSV'), dtype=np.float32)
+    h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+
+    green_leaf = (g > 35) & (g > r * 0.72) & (g > b * 0.72)
+    brown_lesion = (r > 75) & (g > 35) & (g < 170) & (b < 120) & (r > g * 0.95)
+    dark_lesion = (v < 95) & (s > 40) & (r > g * 0.70)
+    purple_lesion = (r > 80) & (b > 70) & (g < 130) & (r > b * 0.80)
+
+    leaf_mask = green_leaf | brown_lesion | purple_lesion
+    lesion_mask = brown_lesion | dark_lesion | purple_lesion
+
+    leaf_pixels = int(leaf_mask.sum())
+    if leaf_pixels <= 0:
+        return 0.0
+
+    return float(lesion_mask.sum() / max(leaf_pixels, 1))
+
+
 @torch.no_grad()
-def predict_disease(model, img_path, class_labels=None, top_k=None):
+def predict_disease(model, img_path, class_labels=None, top_k=None, use_tta=True):
     if class_labels is None:
         class_labels = load_class_labels()
 
-    tensor = preprocess_image(img_path)
-    logits = model(tensor)
-    probs = torch.softmax(logits, dim=1)[0]
+    if use_tta:
+        tta_batch = preprocess_image_tta(img_path)
+        logits = model(tta_batch)
+        # Average logits across augmented views before softmax for smoother probabilities.
+        logits = logits.mean(dim=0, keepdim=True)
+        probs = torch.softmax(logits, dim=1)[0]
+    else:
+        tensor = preprocess_image(img_path)
+        logits = model(tensor)
+        probs = torch.softmax(logits, dim=1)[0]
 
     predicted_idx = int(probs.argmax())
     predicted_class = class_labels.get(predicted_idx, f'class_{predicted_idx}')
     confidence = float(probs[predicted_idx])
+
+    sorted_indices = torch.argsort(probs, descending=True)
+    top1_idx = int(sorted_indices[0])
+    top2_idx = int(sorted_indices[1]) if len(sorted_indices) > 1 else top1_idx
+    top1_label = class_labels.get(top1_idx, f'class_{top1_idx}')
+    top2_label = class_labels.get(top2_idx, f'class_{top2_idx}')
+    top1_prob = float(probs[top1_idx])
+    top2_prob = float(probs[top2_idx])
 
     all_predictions = {}
     for idx in range(len(probs)):
@@ -220,6 +329,8 @@ def predict_disease(model, img_path, class_labels=None, top_k=None):
     )
     if top_k is not None:
         all_predictions = dict(list(all_predictions.items())[:top_k])
+
+    lesion_ratio = _estimate_leaf_lesion_ratio(img_path)
 
     # --- Leaf validation ---
     # Step 1: Color/texture heuristic
@@ -259,6 +370,51 @@ def predict_disease(model, img_path, class_labels=None, top_k=None):
             'category': 'unknown',
             'message': 'The uploaded image does not appear to be a plant leaf. Please upload a clear image of a plant leaf for accurate disease detection.',
         }
+
+    # Healthy safeguard: avoid confident-looking false healthy calls when lesions are visible
+    # or when the runner-up disease class is close.
+    if top1_label.lower() == 'healthy':
+        margin = top1_prob - top2_prob
+        top2_is_disease = top2_label.lower() != 'healthy'
+        if top2_is_disease and (
+            top1_prob < 0.70
+            or (top1_prob < 0.86 and top2_prob > 0.20)
+            or (lesion_ratio > 0.055 and top1_prob < 0.93)
+            or margin < 0.18
+        ):
+            return {
+                'disease': f'Uncertain (possible {top2_label})',
+                'confidence': top1_prob,
+                'all_predictions': all_predictions,
+                'is_healthy': False,
+                'is_leaf': True,
+                'severity': 'medium',
+                'category': 'uncertain',
+                'note': (
+                    f'Healthy prediction is not definitive (healthy={top1_prob:.1%}, '
+                    f'{top2_label}={top2_prob:.1%}, lesion_ratio={lesion_ratio:.1%}). '
+                    f'Please retake a close image of the affected spots and both leaf sides.'
+                ),
+            }
+
+    # Ambiguity guard: if Healthy is predicted with moderate confidence and a close second class,
+    # do not return a definitive healthy diagnosis.
+    if top1_label.lower() == 'healthy':
+        margin = top1_prob - top2_prob
+        if top1_prob < 0.92 and margin < 0.30:
+            return {
+                'disease': f'Uncertain (possible {top2_label})',
+                'confidence': top1_prob,
+                'all_predictions': all_predictions,
+                'is_healthy': False,
+                'is_leaf': True,
+                'severity': 'medium',
+                'category': 'uncertain',
+                'note': (
+                    f'Model confidence is moderate ({top1_prob:.1%}) and {top2_label} is also likely '
+                    f'({top2_prob:.1%}). Please retake a close, clear leaf photo from both sides.'
+                ),
+            }
 
     disease_lower = predicted_class.lower()
 

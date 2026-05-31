@@ -1,140 +1,19 @@
-import 'package:flutter/foundation.dart';import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}  }    notifyListeners();    }      _status = AuthStatus.unauthenticated;    if (_status == AuthStatus.error) {    _errorMessage = null;  void clearError() {  }    return 'An error occurred. Please try again.';    }      return 'Unable to connect to server';    } else if (error.toString().contains('SocketException')) {      return 'Username or email already exists';    } else if (error.toString().contains('already exists')) {      return 'Invalid username or password';    if (error.toString().contains('Invalid credentials')) {  String _parseError(dynamic error) {  }    }      // Handle error silently    } catch (e) {      notifyListeners();      _user = await _apiService.getProfile();    try {  Future<void> refreshProfile() async {  }    notifyListeners();    _status = AuthStatus.unauthenticated;    _user = null;    await _apiService.logout();  Future<void> logout() async {  }    }      return false;      notifyListeners();      _errorMessage = _parseError(e);      _status = AuthStatus.error;    } catch (e) {      return true;      notifyListeners();      _status = AuthStatus.authenticated;      _user = User.fromJson(response['user']);            );        fullName: fullName,        password: password,        email: email,        username: username,      final response = await _apiService.register(      notifyListeners();      _errorMessage = null;      _status = AuthStatus.loading;    try {  }) async {    String? fullName,    required String password,    required String email,    required String username,  Future<bool> register({  }    }      return false;      notifyListeners();      _errorMessage = _parseError(e);      _status = AuthStatus.error;    } catch (e) {      return true;      notifyListeners();      _status = AuthStatus.authenticated;      _user = User.fromJson(response['user']);      final response = await _apiService.login(username, password);      notifyListeners();      _errorMessage = null;      _status = AuthStatus.loading;    try {  Future<bool> login(String username, String password) async {  }    notifyListeners();    }      _status = AuthStatus.unauthenticated;    } catch (e) {      }        _status = AuthStatus.unauthenticated;      } else {        _status = AuthStatus.authenticated;        _user = await _apiService.getProfile();      if (hasToken) {      final hasToken = await _apiService.hasValidToken();    try {  Future<void> checkAuthStatus() async {  }    checkAuthStatus();    _apiService.init();  AuthProvider() {  bool get isAuthenticated => _status == AuthStatus.authenticated;  String? get errorMessage => _errorMessage;  User? get user => _user;  AuthStatus get status => _status;  String? _errorMessage;  User? _user;  AuthStatus _status = AuthStatus.initial;    final ApiService _apiService = ApiService();class AuthProvider with ChangeNotifier {}  error,  unauthenticated,  authenticated,  loading,  initial,enum AuthStatus {import '../services/api_service.dart';import '../models/user.dart';import '../models/user.dart';
+import '../models/user.dart';
 import '../services/api_service.dart';
 
-enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
+enum AuthStatus {
+  initial,
+  loading,
+  authenticated,
+  unauthenticated,
+  error,
+}
 
 class AuthProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
-  
+
   AuthStatus _status = AuthStatus.initial;
   User? _user;
   String? _errorMessage;
@@ -146,10 +25,10 @@ class AuthProvider with ChangeNotifier {
 
   AuthProvider() {
     _apiService.init();
-    _checkAuthStatus();
+    checkAuthStatus();
   }
 
-  Future<void> _checkAuthStatus() async {
+  Future<void> checkAuthStatus() async {
     _status = AuthStatus.loading;
     notifyListeners();
 
@@ -161,9 +40,10 @@ class AuthProvider with ChangeNotifier {
       } else {
         _status = AuthStatus.unauthenticated;
       }
-    } catch (e) {
+    } catch (_) {
       _status = AuthStatus.unauthenticated;
     }
+
     notifyListeners();
   }
 
@@ -178,9 +58,9 @@ class AuthProvider with ChangeNotifier {
       _status = AuthStatus.authenticated;
       notifyListeners();
       return true;
-    } catch (e) {
+    } catch (error) {
       _status = AuthStatus.error;
-      _errorMessage = _parseError(e);
+      _errorMessage = _parseError(error);
       notifyListeners();
       return false;
     }
@@ -207,9 +87,9 @@ class AuthProvider with ChangeNotifier {
       _status = AuthStatus.authenticated;
       notifyListeners();
       return true;
-    } catch (e) {
+    } catch (error) {
       _status = AuthStatus.error;
-      _errorMessage = _parseError(e);
+      _errorMessage = _parseError(error);
       notifyListeners();
       return false;
     }
@@ -226,20 +106,70 @@ class AuthProvider with ChangeNotifier {
     try {
       _user = await _apiService.getProfile();
       notifyListeners();
-    } catch (e) {
-      // Handle error
+    } catch (_) {
+      // Keep existing profile on refresh failures.
+    }
+  }
+
+  Future<bool> updateProfile({String? email, String? fullName}) async {
+    try {
+      _user = await _apiService.updateProfile(email: email, fullName: fullName);
+      notifyListeners();
+      return true;
+    } catch (error) {
+      _errorMessage = _parseError(error);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _apiService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return true;
+    } catch (error) {
+      _errorMessage = _parseError(error);
+      notifyListeners();
+      return false;
     }
   }
 
   String _parseError(dynamic error) {
-    if (error.toString().contains('error')) {
-      try {
-        return error.response?.data['error'] ?? 'An error occurred';
-      } catch (e) {
-        return 'An error occurred';
-      }
+    final errorStr = error.toString();
+    
+    // Extract message from Exception(message) format
+    if (errorStr.contains('Exception:')) {
+      return errorStr.replaceAll('Exception: ', '').trim();
     }
-    return 'Connection error. Please try again.';
+    
+    final message = errorStr.toLowerCase();
+    
+    if (message.contains('username already exists')) {
+      return 'Username already exists. Please choose a different username.';
+    }
+    if (message.contains('email already registered')) {
+      return 'Email already registered. Please use a different email or log in.';
+    }
+    if (message.contains('invalid credentials') || message.contains('invalid username or password')) {
+      return 'Invalid username or password';
+    }
+    if (message.contains('socketexception') || message.contains('connection')) {
+      return 'Unable to connect to server. Please check your internet connection.';
+    }
+    if (message.contains('timeout')) {
+      return 'Request timed out. Please try again.';
+    }
+    if (message.contains('password must')) {
+      return errorStr; // Show backend password validation messages
+    }
+    
+    return 'An error occurred. Please try again.';
   }
 
   void clearError() {

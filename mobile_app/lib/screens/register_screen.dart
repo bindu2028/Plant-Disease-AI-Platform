@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../utils/app_motion.dart';
 import '../utils/theme.dart';
 import 'home_screen.dart';
 
@@ -45,7 +46,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (success && mounted) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          AppMotion.slideFadeRoute(const HomeScreen()),
           (route) => false,
         );
       }
@@ -100,7 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Join Plant Disease Detection',
+                  'Create Your PlantGuard Account',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -108,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Create an account to save your predictions',
+                  'Register to detect diseases, classify compounds, and keep scan history',
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[600],
@@ -232,18 +233,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 // Register button
                 Consumer<AuthProvider>(
                   builder: (context, auth, _) {
-                    return ElevatedButton(
+                    return MotionButton(
                       onPressed: auth.status == AuthStatus.loading ? null : _register,
-                      child: auth.status == AuthStatus.loading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text('Create Account'),
+                      loading: auth.status == AuthStatus.loading,
+                      child: const Text('Create Account'),
                     );
                   },
                 ),

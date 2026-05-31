@@ -2,7 +2,13 @@
   "name": "plant-workspace",
   "private": true,
   "scripts": {
+    "dev:up": "powershell -ExecutionPolicy Bypass -File ./scripts/start-local.ps1",
+    "dev:down": "powershell -ExecutionPolicy Bypass -File ./scripts/stop-local.ps1",
+    "deploy:staging": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-staging.ps1",
+    "deploy:production": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-production.ps1",
     "start": "npm --prefix frontend start",
+    "start:backend": "powershell -Command \"Set-Location ./backend; python app.py\"",
+    "start:deps": "docker-compose up -d mongo redis",
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix frontend test"
   }

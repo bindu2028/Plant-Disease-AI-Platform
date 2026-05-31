@@ -1,0 +1,51 @@
+{
+  "Bacteria": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 30.0
+  },
+  "Fungi": {
+    "precision": 1.0,
+    "recall": 0.9666666666666667,
+    "f1-score": 0.9830508474576272,
+    "support": 30.0
+  },
+  "Healthy": {
+    "precision": 1.0,
+    "recall": 0.8666666666666667,
+    "f1-score": 0.9285714285714286,
+    "support": 30.0
+  },
+  "Not a Leaf": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1-score": 0.0,
+    "support": 0.0
+  },
+  "Pests": {
+    "precision": 0.90625,
+    "recall": 0.9666666666666667,
+    "f1-score": 0.9354838709677419,
+    "support": 30.0
+  },
+  "Virus": {
+    "precision": 1.0,
+    "recall": 0.9666666666666667,
+    "f1-score": 0.9830508474576272,
+    "support": 30.0
+  },
+  "accuracy": 0.9533333333333334,
+  "macro avg": {
+    "precision": 0.8177083333333334,
+    "recall": 0.7944444444444444,
+    "f1-score": 0.8050261657424042,
+    "support": 150.0
+  },
+  "weighted avg": {
+    "precision": 0.98125,
+    "recall": 0.9533333333333334,
+    "f1-score": 0.966031398890885,
+    "support": 150.0
+  }
+}

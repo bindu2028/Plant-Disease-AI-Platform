@@ -17,6 +17,7 @@
 - [Frontend](#frontend)
 - [Mobile App](#mobile-app)
 - [Testing](#testing)
+- [Deployment Runbook](#deployment-runbook)
 - [CI/CD Pipeline](#cicd-pipeline)
 - [Contributing](#contributing)
 - [License](#license)
@@ -175,11 +176,43 @@ docker-compose down -v
 | Service | URL |
 |---|---|
 | Frontend | http://localhost:3000 |
-| Backend API | http://localhost:5000 |
+| Backend API | http://192.168.1.6:5000 |
 | TF Serving REST | http://localhost:8501 |
 | Flower (monitoring) | http://localhost:5555 |
 | PostgreSQL | localhost:5432 |
 | Redis | localhost:6379 |
+
+## Deployment Runbook
+
+Use the staged rollout path below:
+
+1. Deploy and validate staging
+2. Lock API contract behavior
+3. Promote to production
+
+Commands:
+
+```bash
+# Staging
+npm run deploy:staging
+
+# Production
+npm run deploy:production
+```
+
+Required env files:
+
+- `.env.staging` from `.env.staging.example`
+- `.env.production` from `.env.production.example`
+
+Observability endpoints:
+
+- Liveness: `GET /health`
+- Readiness: `GET /health/ready`
+- Metrics: `GET /metrics`
+- Contract source: `GET /api/contracts`
+
+Detailed procedure: see `DEPLOYMENT.md`.
 
 ### Manual Setup
 
@@ -321,7 +354,7 @@ POST /auth/login
 #### Predict Disease
 
 ```bash
-curl -X POST http://localhost:5000/api/predict/disease \
+curl -X POST http://192.168.1.6:5000/api/predict/disease \
   -H "Authorization: Bearer <token>" \
   -F "image=@leaf_photo.jpg"
 ```

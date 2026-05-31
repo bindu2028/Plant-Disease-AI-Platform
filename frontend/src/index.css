@@ -2,6 +2,8 @@
    PlantGuard AI - Global Styles
    ================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
 :root {
   /* Colors */
   --color-primary: #16a34a;
@@ -59,7 +61,7 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'IBM Plex Sans', 'Sora', 'Segoe UI', sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
   line-height: 1.6;

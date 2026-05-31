@@ -8,8 +8,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const loadUser = useCallback(async () => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
+    const tokenAtStart = localStorage.getItem('access_token');
+    if (!tokenAtStart) {
       setLoading(false);
       return;
     }
@@ -18,8 +18,12 @@ export function AuthProvider({ children }) {
       const res = await api.get('/api/auth/me');
       setUser(res.data.user);
     } catch (err) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+      // Avoid clearing a newer token if login happened while this request was in flight.
+      if (localStorage.getItem('access_token') === tokenAtStart) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -31,10 +35,22 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post('/api/auth/login', { email, password });
-    const { access_token, refresh_token, user: userData } = res.data;
+    const payload = res?.data?.data || res?.data || {};
+    const access_token = payload.access_token;
+    const refresh_token = payload.refresh_token;
+    const userData = payload.user || null;
+
+    if (!access_token) {
+      throw new Error('Login response missing access token');
+    }
+
     localStorage.setItem('access_token', access_token);
-    localStorage.setItem('refresh_token', refresh_token);
-    setUser(userData);
+    if (refresh_token) {
+      localStorage.setItem('refresh_token', refresh_token);
+    }
+    if (userData) {
+      setUser(userData);
+    }
     return userData;
   };
 
@@ -49,7 +65,10 @@ export function AuthProvider({ children }) {
     }
 
     const res = await api.post('/api/auth/register', { username, email, password });
-    const { access_token, refresh_token, user: userData } = res.data || {};
+    const payload = res?.data?.data || res?.data || {};
+    const access_token = payload.access_token;
+    const refresh_token = payload.refresh_token;
+    const userData = payload.user;
 
     if (access_token) localStorage.setItem('access_token', access_token);
     if (refresh_token) localStorage.setItem('refresh_token', refresh_token);

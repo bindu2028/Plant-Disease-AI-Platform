@@ -2,6 +2,7 @@
   "name": "plant-disease-frontend",
   "version": "1.0.0",
   "private": true,
+  "proxy": "http://192.168.1.6:5000",
   "description": "Plant Disease Detection & Compound Classification Web Dashboard",
   "dependencies": {
     "axios": "^1.6.2",

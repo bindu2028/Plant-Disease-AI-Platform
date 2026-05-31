@@ -98,6 +98,10 @@ function Compounds() {
   const [search, setSearch] = useState('');
   const [activeSource, setActiveSource] = useState('plant');
   const [expandedCat, setExpandedCat] = useState(null);
+  const [smiles, setSmiles] = useState('');
+  const [smilesResult, setSmilesResult] = useState(null);
+  const [smilesLoading, setSmilesLoading] = useState(false);
+  const [smilesError, setSmilesError] = useState(null);
 
   const data = compoundData[activeSource];
 
@@ -114,6 +118,61 @@ function Compounds() {
 
   return (
     <div className="compounds-page fade-in">
+      {/* SMILES input */}
+      <div className="card compounds-smiles-card">
+        <h3>Predict Compound from SMILES</h3>
+        <textarea
+          placeholder="Paste SMILES string here (e.g. CC(=O)O)")
+          className="form-input compounds-smiles-input"
+          value={smiles}
+          onChange={(e) => setSmiles(e.target.value)}
+          rows={3}
+        />
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button
+            className="btn btn-primary"
+            onClick={async () => {
+              setSmilesError(null);
+              setSmilesResult(null);
+              if (!smiles.trim()) {
+                setSmilesError('Please enter a SMILES string');
+                return;
+              }
+              setSmilesLoading(true);
+              try {
+                // call protected endpoint via frontend API service
+                const api = (await import('../services/api')).predictionService;
+                const res = await api.predictCompoundBySmiles(smiles.trim());
+                setSmilesResult(res.data.result || res.data);
+              } catch (err) {
+                setSmilesError(err?.response?.data?.error || err.message || String(err));
+              } finally {
+                setSmilesLoading(false);
+              }
+            }}
+            disabled={smilesLoading}
+          >
+            {smilesLoading ? 'Predicting…' : 'Predict from SMILES'}
+          </button>
+          <button className="btn" onClick={() => { setSmiles(''); setSmilesResult(null); setSmilesError(null); }}>
+            Clear
+          </button>
+        </div>
+
+        {smilesError && <div className="text-error" style={{ marginTop: 8 }}>{smilesError}</div>}
+        {smilesResult && (
+          <div className="card compounds-smiles-result" style={{ marginTop: 12 }}>
+            <strong>Classification:</strong> {smilesResult.classification || smilesResult.prediction?.label || 'unknown'}
+            <div><strong>Confidence:</strong> {smilesResult.confidence ?? (smilesResult.prediction?.probs ? Math.max(...smilesResult.prediction.probs).toFixed(3) : 'n/a')}</div>
+            {smilesResult.all_predictions && (
+              <div style={{ marginTop: 6 }}>
+                <strong>All predictions:</strong>
+                <pre style={{ whiteSpace: 'pre-wrap', marginTop: 6 }}>{JSON.stringify(smilesResult.all_predictions, null, 2)}</pre>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <div className="compounds-header">
         <h2>Natural Drug Compounds</h2>
         <p className="compounds-subtitle">

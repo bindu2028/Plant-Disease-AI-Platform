@@ -69,7 +69,7 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('loading').textContent).toBe('false');
     });
     expect(screen.getByTestId('user').textContent).toContain('test');
-    expect(api.get).toHaveBeenCalledWith('/auth/profile');
+    expect(api.get).toHaveBeenCalledWith('/api/auth/me');
   });
 
   test('login stores tokens and sets user', async () => {
@@ -89,7 +89,7 @@ describe('AuthContext', () => {
       fireEvent.click(screen.getByTestId('login-btn'));
     });
 
-    expect(api.post).toHaveBeenCalledWith('/auth/login', {
+    expect(api.post).toHaveBeenCalledWith('/api/auth/login', {
       email: 'test@example.com',
       password: 'pass',
     });
@@ -115,7 +115,7 @@ describe('AuthContext', () => {
       fireEvent.click(screen.getByTestId('register-btn'));
     });
 
-    expect(api.post).toHaveBeenCalledWith('/auth/register', {
+    expect(api.post).toHaveBeenCalledWith('/api/auth/register', {
       username: 'user',
       email: 'u@e.com',
       password: 'pass',
@@ -151,7 +151,7 @@ describe('AuthContext', () => {
       fireEvent.click(screen.getByTestId('update-btn'));
     });
 
-    expect(api.put).toHaveBeenCalledWith('/auth/profile', { username: 'new' });
+    expect(api.put).toHaveBeenCalledWith('/api/auth/me', { username: 'new' });
     expect(screen.getByTestId('user').textContent).toContain('new');
   });
 
